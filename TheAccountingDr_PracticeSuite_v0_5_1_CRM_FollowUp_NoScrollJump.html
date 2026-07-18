@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>TheAccountingDr Practice Suite v0.4.3</title>
+<style>
+  html, body { margin:0; padding:0; }
+  body.tad-app-active { overflow-x:hidden !important; }
+
+  #tad-practice-suite,
+  #tad-practice-suite * { box-sizing:border-box; }
+
+  #tad-practice-suite {
+    --navy:#0b2d5c;
+    --navy-2:#123f78;
+    --gold:#c6a15b;
+    --ink:#1f2937;
+    --muted:#64748b;
+    --line:#dbe3ec;
+    --panel:#ffffff;
+    --soft:#f4f7fb;
+    --success:#166534;
+    --warning:#92400e;
+    width:calc(100vw - 48px) !important;
+    max-width:1480px !important;
+    min-width:0 !important;
+    margin:12px auto !important;
+    padding:0 !important;
+    color:var(--ink) !important;
+    background:var(--soft) !important;
+    border:1px solid var(--line) !important;
+    border-radius:18px !important;
+    overflow:hidden !important;
+    box-shadow:0 16px 40px rgba(15,23,42,.12) !important;
+    font-family:Arial, Helvetica, sans-serif !important;
+    line-height:1.5 !important;
+    text-align:left !important;
+    visibility:hidden;
+  }
+
+  #tad-practice-suite p,
+  #tad-practice-suite li,
+  #tad-practice-suite label,
+  #tad-practice-suite td,
+  #tad-practice-suite th,
+  #tad-practice-suite input,
+  #tad-practice-suite select,
+  #tad-practice-suite textarea,
+  #tad-practice-suite button { text-align:left !important; text-align-last:left !important; }
+
+  #tad-practice-suite h1,
+  #tad-practice-suite h2,
+  #tad-practice-suite h3,
+  #tad-practice-suite h4 { margin-top:0 !important; color:var(--navy) !important; text-align:left !important; }
+
+  .tad-topbar {
+    display:flex; align-items:center; justify-content:space-between; gap:18px;
+    padding:18px 22px; color:#fff; background:linear-gradient(135deg,var(--navy),var(--navy-2));
+  }
+  #tad-practice-suite .tad-brand h1 { margin:0 !important; color:#fff !important; font-size:clamp(1.25rem,2.5vw,2rem) !important; }
+  .tad-brand p { margin:3px 0 0 !important; color:#dbeafe !important; font-size:.92rem !important; }
+  .tad-record-chip { min-width:220px; padding:10px 14px; border:1px solid rgba(255,255,255,.25); border-radius:12px; background:rgba(255,255,255,.1); }
+  .tad-record-chip strong,.tad-record-chip span { display:block; color:#fff !important; }
+  .tad-record-chip span { font-size:.8rem; opacity:.85; }
+
+  .tad-toolbar { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px; background:#fff; border-bottom:1px solid var(--line); }
+  .tad-btn {
+    appearance:none; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--navy);
+    padding:10px 13px; min-height:42px; font-weight:700; cursor:pointer; font-size:.9rem;
+  }
+  .tad-btn:hover,
+  .tad-btn:focus-visible {
+    background:#eef3f9 !important;
+    color:var(--navy) !important;
+    border-color:#b8c7d9 !important;
+    text-decoration:none !important;
+  }
+  .tad-btn-primary { background:var(--navy) !important; color:#fff !important; border-color:var(--navy) !important; }
+  .tad-btn-primary:hover,
+  .tad-btn-primary:focus-visible { background:var(--navy-2) !important; color:#fff !important; border-color:var(--navy-2) !important; }
+  .tad-btn-gold { background:var(--gold) !important; color:#172033 !important; border-color:var(--gold) !important; }
+  .tad-btn-gold:hover,
+  .tad-btn-gold:focus-visible { background:#b99049 !important; color:#111827 !important; border-color:#b99049 !important; }
+  .tad-btn-danger { color:#991b1b; }
+  .tad-save-state { margin-left:auto; align-self:center; color:var(--muted); font-size:.85rem; }
+
+  .tad-layout { display:grid; grid-template-columns:260px minmax(0,1fr); min-height:700px; }
+  .tad-sidebar { background:#eef3f9; padding:16px; border-right:1px solid var(--line); }
+  .tad-nav { display:grid; gap:7px; position:sticky; top:10px; }
+  .tad-nav button { width:100%; padding:12px 13px; border:0; border-radius:10px; background:transparent; color:var(--ink); cursor:pointer; font-weight:700; }
+  .tad-nav button.active { background:var(--navy); color:#fff; }
+  .tad-nav small { display:block; font-weight:400; opacity:.75; margin-top:2px; }
+
+  .tad-main { min-width:0; padding:20px; }
+  .tad-screen { display:none; }
+  .tad-screen.active { display:block; }
+  .tad-screen-head { display:flex; justify-content:space-between; align-items:flex-start; gap:15px; margin-bottom:16px; }
+  .tad-screen-head p { margin:4px 0 0 !important; color:var(--muted); }
+  .tad-progress { min-width:210px; }
+  .tad-progress-bar { height:10px; border-radius:999px; overflow:hidden; background:#dbe3ec; }
+  .tad-progress-bar span { display:block; width:12%; height:100%; background:var(--gold); }
+
+  .tad-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:14px; }
+  .tad-card { grid-column:span 12; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:0 4px 14px rgba(15,23,42,.04); }
+  .tad-card-4 { grid-column:span 4; }
+  .tad-card-6 { grid-column:span 6; }
+  .tad-card-8 { grid-column:span 8; }
+  .tad-stat { font-size:2rem; font-weight:800; color:var(--navy); }
+  .tad-muted { color:var(--muted); }
+
+  .tad-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  .tad-field { display:grid; gap:6px; min-width:0; }
+  .tad-field.full { grid-column:1/-1; }
+  .tad-field label { font-weight:700; color:#334155; }
+  .tad-field input,.tad-field select,.tad-field textarea {
+    width:100%; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:#111827;
+    padding:11px 12px; font:inherit; min-height:44px;
+  }
+  .tad-field textarea { min-height:110px; resize:vertical; }
+  .tad-choice-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .tad-choice { display:flex; align-items:flex-start; gap:9px; padding:11px; border:1px solid var(--line); border-radius:10px; background:#fafcff; }
+  .tad-choice input { margin-top:4px; transform:scale(1.15); }
+  .tad-conditional { display:none; margin-top:14px; padding:14px; border-left:4px solid var(--gold); background:#fffaf0; border-radius:8px; }
+  .tad-conditional.show { display:block; }
+
+  .tad-notice { padding:12px 14px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; }
+  .tad-footer { padding:12px 18px; background:#fff; border-top:1px solid var(--line); color:var(--muted); font-size:.8rem; text-align:center !important; }
+  .tad-hidden-input { display:none; }
+
+  @media (max-width:1000px) {
+    .tad-layout { grid-template-columns:1fr; }
+    .tad-sidebar { border-right:0; border-bottom:1px solid var(--line); padding:10px; }
+    .tad-nav { position:static; display:flex; overflow-x:auto; gap:8px; padding-bottom:2px; }
+    .tad-nav button { min-width:170px; }
+    .tad-card-4,.tad-card-6,.tad-card-8 { grid-column:span 12; }
+  }
+  @media (max-width:700px) {
+    html, body { width:100% !important; max-width:100% !important; overflow-x:hidden !important; }
+    #tad-practice-suite {
+      width:100% !important;
+      max-width:none !important;
+      min-width:0 !important;
+      margin:0 !important;
+      border-radius:0 !important;
+      border-left:0 !important;
+      border-right:0 !important;
+    }
+    #tad-practice-suite, #tad-practice-suite * { min-width:0; overflow-wrap:anywhere; }
+    .tad-topbar { align-items:flex-start; flex-direction:column; gap:12px; padding:14px 12px; }
+    .tad-brand, .tad-record-chip { width:100%; min-width:0; }
+    .tad-brand h1 { font-size:1.25rem !important; line-height:1.2 !important; }
+    .tad-brand p { font-size:.82rem !important; }
+    .tad-toolbar { padding:9px 8px; gap:7px; }
+    .tad-toolbar .tad-btn { flex:1 1 calc(50% - 7px); width:auto; min-width:0; padding:10px 7px; font-size:.82rem; text-align:center !important; }
+    .tad-save-state { width:100%; margin-left:0; text-align:center !important; }
+    .tad-sidebar { padding:8px 7px; }
+    .tad-nav button { min-width:145px; padding:10px; font-size:.84rem; }
+    .tad-main { width:100%; min-width:0; padding:12px 8px 18px; }
+    .tad-screen-head { flex-direction:column; gap:10px; }
+    .tad-progress { width:100%; min-width:0; }
+    .tad-card { padding:13px 11px; border-radius:11px; }
+    .tad-form-grid,.tad-choice-grid { grid-template-columns:1fr; gap:11px; }
+    .tad-field input,.tad-field select,.tad-field textarea { font-size:16px !important; }
+    .tad-wizard-shell { width:100%; min-width:0; gap:12px; }
+    .tad-wizard-steps { width:100%; max-width:100%; }
+    .tad-step-btn { min-width:150px; padding:10px; font-size:.82rem; }
+    .tad-wizard-actions { flex-wrap:wrap; }
+    .tad-wizard-actions .tad-btn { flex:1 1 120px; text-align:center !important; }
+    .tad-analysis-box { padding:11px; }
+    .tad-stat { font-size:1.55rem; }
+  }
+  @media (max-width:390px) {
+    .tad-toolbar .tad-btn { flex-basis:100%; }
+    .tad-topbar { padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(12px, env(safe-area-inset-right)); }
+    .tad-main { padding-left:max(8px, env(safe-area-inset-left)); padding-right:max(8px, env(safe-area-inset-right)); }
+  }
+
+
+  .tad-wizard-shell { display:grid; grid-template-columns:250px minmax(0,1fr); gap:18px; align-items:start; }
+  .tad-wizard-steps { position:sticky; top:12px; display:grid; gap:8px; }
+  .tad-step-btn { width:100%; border:1px solid var(--line); background:#fff; color:var(--navy); border-radius:10px; padding:11px 12px; text-align:left !important; font-weight:700; cursor:pointer; }
+  .tad-step-btn:hover,.tad-step-btn:focus { background:#eef4fb !important; color:var(--navy) !important; }
+  .tad-step-btn.active { background:var(--navy) !important; color:#fff !important; border-color:var(--navy) !important; }
+  .tad-step-btn.done::after { content:'✓'; float:right; font-weight:900; }
+  .tad-wizard-panel { display:none; }
+  .tad-wizard-panel.active { display:block; }
+  .tad-wizard-actions { display:flex; justify-content:space-between; gap:10px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
+  .tad-question-note { margin-top:5px; color:var(--muted); font-size:.82rem; line-height:1.4; }
+  .tad-analysis-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .tad-analysis-box { border:1px solid var(--line); border-radius:12px; padding:14px; background:#fbfdff; }
+  .tad-analysis-box strong { display:block; font-size:1.35rem; color:var(--navy); margin-top:4px; }
+  .tad-recommendation-list { margin:8px 0 0 20px !important; padding:0 !important; }
+  .tad-recommendation-list li { margin:5px 0 !important; }
+  .tad-chip-row { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+  .tad-chip { display:inline-flex; border:1px solid #cbd5e1; background:#fff; border-radius:999px; padding:6px 9px; font-size:.78rem; font-weight:700; }
+  .tad-inline-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  @media (max-width:900px){ .tad-wizard-shell{grid-template-columns:1fr}.tad-wizard-steps{position:static;display:flex;overflow-x:auto}.tad-step-btn{min-width:180px}.tad-analysis-grid{grid-template-columns:1fr}.tad-inline-checks{grid-template-columns:1fr} }
+
+
+  /* v0.3.2 definitive iPhone layout: escape Blogger's parent width and disable desktop transforms. */
+  @media screen and (max-width:700px) {
+    html, body {
+      width:100% !important;
+      max-width:100% !important;
+      min-width:0 !important;
+      margin:0 !important;
+      padding:0 !important;
+      overflow-x:hidden !important;
+      -webkit-text-size-adjust:100% !important;
+    }
+    #tad-practice-suite {
+      position:relative !important;
+      left:calc(50% - 50vw) !important;
+      right:auto !important;
+      transform:none !important;
+      width:100vw !important;
+      max-width:100vw !important;
+      min-width:0 !important;
+      margin:0 !important;
+      padding:0 !important;
+      border:0 !important;
+      border-radius:0 !important;
+      box-shadow:none !important;
+      overflow-x:hidden !important;
+    }
+    #tad-practice-suite *,
+    #tad-practice-suite *::before,
+    #tad-practice-suite *::after {
+      min-width:0 !important;
+      max-width:100% !important;
+      box-sizing:border-box !important;
+    }
+    .tad-topbar,
+    .tad-toolbar,
+    .tad-layout,
+    .tad-sidebar,
+    .tad-main,
+    .tad-screen,
+    .tad-card,
+    .tad-wizard-shell,
+    .tad-wizard-panel {
+      width:100% !important;
+      max-width:100% !important;
+    }
+    .tad-topbar { display:block !important; padding:14px 12px !important; }
+    .tad-record-chip { margin-top:12px !important; }
+    .tad-toolbar { display:grid !important; grid-template-columns:1fr 1fr !important; padding:9px 8px !important; }
+    .tad-toolbar .tad-btn { width:100% !important; min-width:0 !important; font-size:.78rem !important; padding:9px 5px !important; white-space:normal !important; }
+    .tad-save-state { grid-column:1/-1 !important; width:100% !important; margin:0 !important; }
+    .tad-layout { display:block !important; }
+    .tad-sidebar { padding:7px !important; }
+    .tad-nav { display:flex !important; width:100% !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch !important; }
+    .tad-nav button { flex:0 0 138px !important; width:138px !important; min-width:138px !important; font-size:.78rem !important; }
+    .tad-main { padding:10px 8px 18px !important; overflow-x:hidden !important; }
+    .tad-grid,
+    .tad-form-grid,
+    .tad-choice-grid,
+    .tad-analysis-grid,
+    .tad-inline-checks { display:grid !important; grid-template-columns:minmax(0,1fr) !important; }
+    .tad-card,
+    .tad-card-4,
+    .tad-card-6,
+    .tad-card-8,
+    .tad-field,
+    .tad-field.full { grid-column:1 !important; }
+    .tad-wizard-shell { display:block !important; }
+    .tad-wizard-steps { position:static !important; display:flex !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch !important; margin-bottom:12px !important; }
+    .tad-step-btn { flex:0 0 145px !important; width:145px !important; min-width:145px !important; }
+    .tad-screen-head { display:block !important; }
+    .tad-progress { margin-top:10px !important; width:100% !important; }
+    .tad-wizard-actions { display:grid !important; grid-template-columns:1fr 1fr !important; }
+    .tad-wizard-actions .tad-btn { width:100% !important; }
+    input, select, textarea { font-size:16px !important; max-width:100% !important; }
+    table { display:block !important; width:100% !important; max-width:100% !important; overflow-x:auto !important; }
+    img, svg, canvas { max-width:100% !important; height:auto !important; }
+    pre, code { white-space:pre-wrap !important; overflow-wrap:anywhere !important; }
+  }
+
+
+  /* v0.4: class-based phone fallback for iOS local-file/Quick Look rendering. */
+  html.tad-phone-mode,
+  html.tad-phone-mode body {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow-x:hidden !important;
+    -webkit-text-size-adjust:100% !important;
+  }
+  html.tad-phone-mode #tad-practice-suite {
+    position:relative !important;
+    transform:none !important;
+    width:100dvw !important;
+    max-width:100dvw !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    overflow-x:hidden !important;
+  }
+  html.tad-phone-mode.tad-embedded #tad-practice-suite {
+    left:calc(50% - 50dvw) !important;
+  }
+  html.tad-phone-mode:not(.tad-embedded) #tad-practice-suite {
+    left:0 !important;
+  }
+  html.tad-phone-mode #tad-practice-suite *,
+  html.tad-phone-mode #tad-practice-suite *::before,
+  html.tad-phone-mode #tad-practice-suite *::after {
+    min-width:0 !important;
+    box-sizing:border-box !important;
+  }
+  html.tad-phone-mode .tad-topbar,
+  html.tad-phone-mode .tad-toolbar,
+  html.tad-phone-mode .tad-layout,
+  html.tad-phone-mode .tad-sidebar,
+  html.tad-phone-mode .tad-main,
+  html.tad-phone-mode .tad-screen,
+  html.tad-phone-mode .tad-card,
+  html.tad-phone-mode .tad-wizard-shell,
+  html.tad-phone-mode .tad-wizard-panel {
+    width:100% !important;
+    max-width:100% !important;
+  }
+  html.tad-phone-mode .tad-topbar { display:block !important; padding:14px 12px !important; }
+  html.tad-phone-mode .tad-record-chip { width:100% !important; margin-top:12px !important; }
+  html.tad-phone-mode .tad-toolbar { display:grid !important; grid-template-columns:1fr 1fr !important; padding:9px 8px !important; gap:7px !important; }
+  html.tad-phone-mode .tad-toolbar .tad-btn { width:100% !important; min-width:0 !important; font-size:.78rem !important; padding:9px 5px !important; white-space:normal !important; text-align:center !important; }
+  html.tad-phone-mode .tad-save-state { grid-column:1/-1 !important; width:100% !important; margin:0 !important; text-align:center !important; }
+  html.tad-phone-mode .tad-layout { display:block !important; }
+  html.tad-phone-mode .tad-sidebar { padding:7px !important; }
+  html.tad-phone-mode .tad-nav { position:static !important; display:flex !important; width:100% !important; max-width:100% !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch !important; }
+  html.tad-phone-mode .tad-nav button { flex:0 0 138px !important; width:138px !important; min-width:138px !important; font-size:.78rem !important; }
+  html.tad-phone-mode .tad-main { padding:10px 8px 18px !important; overflow-x:hidden !important; }
+  html.tad-phone-mode .tad-grid,
+  html.tad-phone-mode .tad-form-grid,
+  html.tad-phone-mode .tad-choice-grid,
+  html.tad-phone-mode .tad-analysis-grid,
+  html.tad-phone-mode .tad-inline-checks,
+  html.tad-phone-mode .tad-wizard-shell {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  html.tad-phone-mode .tad-wizard-steps { position:static !important; display:flex !important; width:100% !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch !important; }
+  html.tad-phone-mode .tad-step-btn { flex:0 0 150px !important; width:150px !important; min-width:150px !important; }
+  html.tad-phone-mode .tad-screen-head { flex-direction:column !important; }
+  html.tad-phone-mode .tad-progress { width:100% !important; min-width:0 !important; }
+  html.tad-phone-mode .tad-field input,
+  html.tad-phone-mode .tad-field select,
+  html.tad-phone-mode .tad-field textarea { font-size:16px !important; }
+
+
+  /* v0.4 CRM & Follow-Up Engine */
+  .tad-alert { border-left:5px solid var(--gold); background:#fff9e8; }
+  .tad-alert.overdue { border-left-color:#b42318; background:#fff1f0; }
+  .tad-alert.due { border-left-color:#b26a00; background:#fff8e6; }
+  .tad-alert.good { border-left-color:#1f7a4d; background:#eef9f3; }
+  .tad-pipeline { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+  .tad-stage { appearance:none; width:100%; border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff; min-width:0; cursor:pointer; text-align:left !important; }
+  .tad-stage:hover,.tad-stage:focus-visible { border-color:var(--gold); background:#fffaf0; outline:none; }
+  .tad-stage-select { max-width:420px; margin-bottom:12px; }
+  .tad-pipeline-help { margin:0 0 12px !important; color:var(--muted); font-size:.9rem; }
+  .tad-stage strong { display:block; color:var(--navy); font-size:1.05rem; }
+  .tad-stage.active { border:2px solid var(--gold); background:#fffaf0; }
+  .tad-timeline { display:grid; gap:10px; }
+  .tad-timeline-item { border:1px solid var(--line); border-radius:12px; padding:14px; background:#fff; }
+  .tad-timeline-meta { display:flex; flex-wrap:wrap; gap:8px 14px; color:var(--muted); font-size:.86rem; margin-bottom:7px; }
+  .tad-badge { display:inline-flex; align-items:center; border-radius:999px; padding:4px 9px; background:#eef4fb; color:var(--navy); font-size:.78rem; font-weight:800; }
+  .tad-badge.overdue { background:#fee4e2; color:#b42318; }
+  .tad-badge.today { background:#fff0c2; color:#7a4b00; }
+  .tad-badge.future { background:#eaf7ef; color:#17663e; }
+  .tad-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  @media(max-width:900px){ .tad-pipeline{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media(max-width:700px){ .tad-pipeline{display:flex; overflow-x:auto; gap:8px; padding-bottom:5px; -webkit-overflow-scrolling:touch;} .tad-stage{flex:0 0 175px;} .tad-timeline-meta{display:grid;gap:4px;} .tad-actions .tad-btn{width:100%;} }
+
+  @media print {
+    body * { visibility:hidden !important; }
+    #tad-practice-suite, #tad-practice-suite * { visibility:visible !important; }
+    #tad-practice-suite { position:absolute; left:0; top:0; width:100% !important; margin:0 !important; box-shadow:none !important; border:0 !important; }
+    .tad-sidebar,.tad-toolbar,.tad-footer { display:none !important; }
+    .tad-layout { display:block; }
+    .tad-screen { display:none !important; }
+    .tad-screen.active { display:block !important; }
+  }
+</style>
+</head>
+<body>
+<div id="tad-practice-suite">
+  <header class="tad-topbar">
+    <div class="tad-brand">
+      <h1>TheAccountingDr Practice Suite <span style="font-size:.55em; opacity:.78;">v0.4.8</span></h1>
+      <p>Professional Client Management &amp; Bookkeeping Workflow System</p>
+    </div>
+    <div class="tad-record-chip">
+      <span>ACTIVE RECORD</span>
+      <strong id="activeRecordName">No record open</strong>
+      <span id="activeRecordStatus">Start a new prospect or import a record</span>
+    </div>
+  </header>
+
+  <div class="tad-toolbar">
+    <button type="button" class="tad-btn tad-btn-primary" id="newRecordBtn">＋ New Prospect</button>
+    <button type="button" class="tad-btn" id="openRecordBtn">Open Record</button>
+    <button type="button" class="tad-btn" id="saveDraftBtn">Save on This Device</button>
+    <button type="button" class="tad-btn tad-btn-gold" id="exportRecordBtn">Export Client Record (.tad)</button>
+    <button type="button" class="tad-btn" id="exportCsvBtn">Export Spreadsheet (.csv)</button>
+    <button type="button" class="tad-btn" id="printBtn">Print / Save PDF</button>
+    <div class="tad-muted" style="flex-basis:100%;font-size:.82rem;margin-top:2px;">The .tad file is the editable Practice Suite client record. The .csv file is a spreadsheet-compatible export that opens in Excel or Numbers.</div>
+    <span class="tad-save-state" id="saveState">No changes yet</span>
+    <input class="tad-hidden-input" type="file" id="recordFileInput" accept=".tad,.json,application/json" />
+  </div>
+
+  <div class="tad-layout">
+    <aside class="tad-sidebar">
+      <nav class="tad-nav" aria-label="Practice Suite navigation">
+        <button type="button" class="active" data-screen="dashboard">Dashboard<small>Record overview</small></button>
+        <button type="button" data-screen="profile">Client Record<small>Contact and status</small></button>
+        <button type="button" data-screen="discovery">Discovery<small>Initial interview</small></button>
+        <button type="button" data-screen="crm">CRM &amp; Follow-Up<small>Pipeline and activity</small></button>
+        <button type="button" data-screen="documents">Documents<small>Required information</small></button>
+        <button type="button" data-screen="healthcheck">Health Check<small>Financial review</small></button>
+        <button type="button" data-screen="pricing">Investment<small>Pricing builder</small></button>
+        <button type="button" data-screen="proposal">Proposal<small>Scope and next steps</small></button>
+        <button type="button" data-screen="onboarding">Onboarding<small>New-client setup</small></button>
+      </nav>
+    </aside>
+
+    <main class="tad-main">
+      <section class="tad-screen active" id="screen-dashboard">
+        <div class="tad-screen-head">
+          <div><h2>Record Dashboard</h2><p>One business or referral relationship remains in this record throughout its lifecycle.</p></div>
+          <div class="tad-progress"><small>Record completion</small><div class="tad-progress-bar"><span id="progressFill"></span></div><small id="progressText">0% complete</small></div>
+        </div>
+        <div class="tad-grid">
+          <div class="tad-card tad-card-4"><div class="tad-muted">Status</div><div class="tad-stat" id="dashStatus">—</div></div>
+          <div class="tad-card tad-card-4"><div class="tad-muted">Business type</div><div class="tad-stat" id="dashType">—</div></div>
+          <div class="tad-card tad-card-4"><div class="tad-muted">Complexity features</div><div class="tad-stat" id="dashComplexity">0</div></div>
+          <div class="tad-card tad-card-8">
+            <h3>Next Recommended Step</h3>
+            <p id="nextStep">Create a new prospect record and enter the initial contact information.</p>
+          </div>
+          <div class="tad-card tad-card-4" id="followUpAlertCard">
+            <div class="tad-muted">Follow-up status</div>
+            <div class="tad-stat" id="dashFollowUp">Not scheduled</div>
+            <p id="dashFollowUpDetail" class="tad-muted">Add a next follow-up date in the CRM module.</p>
+          </div>
+          <div class="tad-card tad-card-4">
+            <div class="tad-muted">CRM activities</div>
+            <div class="tad-stat" id="dashActivityCount">0</div>
+            <p class="tad-muted">Saved calls, emails, meetings, and notes.</p>
+          </div>
+          <div class="tad-card tad-card-4">
+            <div class="tad-muted">Last contact</div>
+            <div class="tad-stat" id="dashLastContact">—</div>
+            <p id="dashLastContactDetail" class="tad-muted">No activity recorded.</p>
+          </div>
+          <div class="tad-card tad-card-4">
+            <h3>Record Controls</h3>
+            <p class="tad-muted">The editable client file is separate from PDF, Word-compatible, Excel-compatible, and CSV reports.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tad-screen" id="screen-profile">
+        <div class="tad-screen-head"><div><h2>Client Record</h2><p>Create the record here. An existing iCloud file is not required.</p></div></div>
+        <div class="tad-card">
+          <div class="tad-form-grid">
+            <div class="tad-field"><label for="businessName">Business or Organization Name</label><input id="businessName" data-field="businessName" /></div>
+            <div class="tad-field"><label for="contactName">Primary Contact</label><input id="contactName" data-field="contactName" /></div>
+            <div class="tad-field"><label for="email">Email</label><input id="email" type="email" data-field="email" /></div>
+            <div class="tad-field"><label for="phone">Phone</label><input id="phone" type="tel" data-field="phone" /></div>
+            <div class="tad-field"><label for="recordStatus">Relationship Status</label>
+              <select id="recordStatus" data-field="recordStatus">
+                <option value="New Lead">New Lead</option><option>Contacted</option><option>Health Check Scheduled</option><option>Health Check In Progress</option><option>Proposal Sent</option><option>Onboarding</option><option>Active Client</option><option>Inactive</option><option>Archived</option><option>Referral Source</option>
+              </select>
+            </div>
+            <div class="tad-field"><label for="businessType">Business Type</label>
+              <select id="businessType" data-field="businessType"><option value="">Select</option><option>Small Business</option><option>Nonprofit</option><option>Church / Ministry</option><option>Professional Service</option><option>Retail / Product Sales</option><option>Other</option></select>
+            </div>
+            <div class="tad-field"><label for="leadSource">Lead Source</label><input id="leadSource" data-field="leadSource" placeholder="Referral, Facebook, website, CPA, concert, etc." /></div>
+            <div class="tad-field"><label for="followUpDate">Next Follow-up Date</label><input id="followUpDate" type="date" data-field="followUpDate" /></div>
+            <div class="tad-field full"><label for="initialNotes">Initial Notes</label><textarea id="initialNotes" data-field="initialNotes"></textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tad-screen" id="screen-crm">
+        <div class="tad-screen-head">
+          <div><h2>CRM &amp; Follow-Up Engine</h2><p>Track the relationship, preserve every contact, and keep the next action visible.</p></div>
+          <div class="tad-progress"><small>Follow-up status</small><div class="tad-progress-bar"><span id="crmFollowUpFill"></span></div><small id="crmFollowUpText">Not scheduled</small></div>
+        </div>
+        <div class="tad-card">
+          <h3>Relationship Status</h3>
+          <p class="tad-pipeline-help">Choose the status from the menu or click a pipeline stage below. Both controls update the same client record.</p>
+          <div class="tad-field tad-stage-select"><label for="crmStatusSelect">Current Relationship Status</label>
+            <select id="crmStatusSelect" data-field="recordStatus">
+              <option>New Lead</option><option>Contacted</option><option>Health Check Scheduled</option><option>Health Check In Progress</option><option>Proposal Sent</option><option>Onboarding</option><option>Active Client</option><option>Inactive</option><option>Archived</option><option>Referral Source</option>
+            </select>
+          </div>
+          <div class="tad-pipeline" id="crmPipeline" aria-label="Relationship pipeline"></div>
+        </div>
+        <div class="tad-grid">
+          <div class="tad-card tad-card-6">
+            <h3>CRM Profile</h3>
+            <div class="tad-form-grid">
+              <div class="tad-field"><label>Lead Source</label><input data-field="leadSource" placeholder="Referral, website, Facebook, CPA, concert, etc." /></div>
+              <div class="tad-field"><label>Referral Source Name</label><input data-field="referralSourceName" /></div>
+              <div class="tad-field"><label>Lead Priority</label><select data-field="leadPriority"><option value="">Select</option><option>High</option><option>Normal</option><option>Low</option></select></div>
+              <div class="tad-field"><label>Next Follow-up Date</label><input type="date" data-field="followUpDate" /></div>
+              <div class="tad-field"><label>Preferred Contact Method</label><select data-field="preferredContact"><option value="">Select</option><option>Email</option><option>Phone</option><option>Text</option><option>Video Meeting</option><option>In Person</option></select></div>
+              <div class="tad-field full"><label>Next Action</label><input data-field="nextAction" placeholder="Send follow-up email, schedule health check, prepare proposal, etc." /></div>
+              <div class="tad-field full"><label>Relationship Notes</label><textarea data-field="relationshipNotes"></textarea></div>
+            </div>
+          </div>
+          <div class="tad-card tad-card-6" id="crmAlertBox">
+            <h3>Follow-Up Guidance</h3>
+            <p id="crmGuidance">Schedule the next follow-up so this relationship does not disappear from view.</p>
+            <div class="tad-actions">
+              <button class="tad-btn tad-btn-primary" type="button" id="setTodayBtn">Follow Up Today</button>
+              <button class="tad-btn" type="button" id="set3DaysBtn">In 3 Days</button>
+              <button class="tad-btn" type="button" id="set7DaysBtn">In 7 Days</button>
+              <button class="tad-btn" type="button" id="clearFollowUpBtn">Clear Date</button>
+            </div>
+          </div>
+        </div>
+        <div class="tad-card">
+          <h3>Add CRM Activity</h3>
+          <div class="tad-form-grid">
+            <div class="tad-field"><label for="activityDate">Date</label><input id="activityDate" type="date" /></div>
+            <div class="tad-field"><label for="activityType">Contact Method</label><select id="activityType"><option>Phone Call</option><option>Email</option><option>Text Message</option><option>Video Meeting</option><option>In-Person Meeting</option><option>Social Media Message</option><option>Internal Note</option></select></div>
+            <div class="tad-field"><label for="activityOutcome">Outcome</label><select id="activityOutcome"><option value="">Select</option><option>Connected</option><option>Left Message</option><option>Email Sent</option><option>Meeting Scheduled</option><option>Information Requested</option><option>Proposal Discussed</option><option>Not Interested</option><option>No Response</option><option>Other</option></select></div>
+            <div class="tad-field"><label for="activityNextDate">Next Follow-up Date</label><input id="activityNextDate" type="date" /></div>
+            <div class="tad-field full"><label for="activityNotes">Activity Notes</label><textarea id="activityNotes" placeholder="What was discussed, promised, requested, or decided?"></textarea></div>
+            <div class="tad-field full"><label for="activityNextAction">Next Action</label><input id="activityNextAction" placeholder="What should happen next?" /></div>
+          </div>
+          <div class="tad-actions"><button class="tad-btn tad-btn-primary" type="button" id="addActivityBtn">Add Activity to History</button><button class="tad-btn" type="button" id="exportFollowUpBtn">Export Follow-Up Summary</button></div>
+        </div>
+        <div class="tad-card">
+          <div class="tad-screen-head"><div><h3>Activity History</h3><p>Newest activity appears first.</p></div><span class="tad-badge" id="activityCountBadge">0 activities</span></div>
+          <div class="tad-timeline" id="activityTimeline"><div class="tad-notice">No CRM activities have been recorded yet.</div></div>
+        </div>
+      </section>
+
+      <section class="tad-screen" id="screen-discovery">
+        <div class="tad-screen-head">
+          <div><h2>Discovery Wizard</h2><p>A guided first conversation that builds the engagement, identifies complexity, and recommends the next step.</p></div>
+          <div class="tad-progress"><small>Discovery progress</small><div class="tad-progress-bar"><span id="discoveryProgressFill"></span></div><small id="discoveryProgressText">Step 1 of 8</small></div>
+        </div>
+        <div class="tad-wizard-shell">
+          <div class="tad-wizard-steps" id="wizardSteps">
+            <button type="button" class="tad-step-btn active" data-step="0">1. Contact &amp; Lead</button>
+            <button type="button" class="tad-step-btn" data-step="1">2. Business Overview</button>
+            <button type="button" class="tad-step-btn" data-step="2">3. Current Books</button>
+            <button type="button" class="tad-step-btn" data-step="3">4. Goals &amp; Pain Points</button>
+            <button type="button" class="tad-step-btn" data-step="4">5. Activity &amp; Accounts</button>
+            <button type="button" class="tad-step-btn" data-step="5">6. Special Complexity</button>
+            <button type="button" class="tad-step-btn" data-step="6">7. Timeline &amp; Fit</button>
+            <button type="button" class="tad-step-btn" data-step="7">8. Discovery Summary</button>
+          </div>
+          <div>
+            <div class="tad-card tad-wizard-panel active" data-panel="0">
+              <h3>Contact and Lead Information</h3>
+              <div class="tad-form-grid">
+                <div class="tad-field"><label>Business or Organization Name</label><input data-field="businessName" /></div>
+                <div class="tad-field"><label>Primary Contact</label><input data-field="contactName" /></div>
+                <div class="tad-field"><label>Email</label><input type="email" data-field="email" /></div>
+                <div class="tad-field"><label>Phone</label><input type="tel" data-field="phone" /></div>
+                <div class="tad-field"><label>Contact Title / Role</label><input data-field="contactTitle" /></div>
+                <div class="tad-field"><label>Lead Source</label><select data-field="leadSource"><option value="">Select</option><option>CPA referral</option><option>Existing client referral</option><option>Website / Google</option><option>Facebook</option><option>LinkedIn</option><option>YouTube</option><option>Port City Quartet / Concert</option><option>Networking / Chamber</option><option>Other</option></select></div>
+                <div class="tad-field full"><label>Referral Source Name or Details</label><input data-field="leadSourceDetails" /></div>
+              </div>
+              <div class="tad-wizard-actions"><span></span><button type="button" class="tad-btn tad-btn-primary" data-next>Next →</button></div>
+            </div>
+
+            <div class="tad-card tad-wizard-panel" data-panel="1">
+              <h3>Business Overview</h3>
+              <div class="tad-form-grid">
+                <div class="tad-field"><label>Business Type</label><select data-field="businessType"><option value="">Select</option><option>Small Business</option><option>Nonprofit</option><option>Church / Ministry</option><option>Professional Service</option><option>Retail / Product Sales</option><option>Other</option></select></div>
+                <div class="tad-field"><label>Legal Entity</label><select data-field="legalEntity"><option value="">Select</option><option>Sole Proprietorship</option><option>Single-Member LLC</option><option>Multi-Member LLC</option><option>S Corporation</option><option>C Corporation</option><option>Partnership</option><option>Nonprofit Corporation</option><option>Church / Unincorporated Ministry</option><option>Other</option></select></div>
+                <div class="tad-field"><label>Industry</label><input data-field="industry" /></div>
+                <div class="tad-field"><label>Years in Operation</label><input type="number" min="0" data-field="yearsInBusiness" /></div>
+                <div class="tad-field"><label>Number of Owners</label><input type="number" min="0" data-field="ownerCount" /></div>
+                <div class="tad-field"><label>Number of Employees</label><input type="number" min="0" data-field="employeeCount" /></div>
+                <div class="tad-field"><label>Number of Locations</label><input type="number" min="1" data-field="locationCount" /></div>
+                <div class="tad-field"><label>Website</label><input data-field="website" /></div>
+                <div class="tad-field full"><label>Describe what the organization does and how it earns or receives money.</label><textarea data-field="businessDescription"></textarea></div>
+              </div>
+              <div class="tad-wizard-actions"><button type="button" class="tad-btn" data-prev>← Previous</button><button type="button" class="tad-btn tad-btn-primary" data-next>Next →</button></div>
+            </div>
+
+            <div class="tad-card tad-wizard-panel" data-panel="2">
+              <h3>Current Bookkeeping Environment</h3>
+              <div class="tad-form-grid">
+                <div class="tad-field"><label>Current Accounting Software</label><select data-field="software"><option value="">Select</option><option>Xero</option><option>QuickBooks Online</option><option>QuickBooks Desktop</option><option>Spreadsheet</option><option>Other software</option><option>None</option></select></div>
+                <div class="tad-field"><label>Who currently maintains the books?</label><select data-field="currentBookkeeper"><option value="">Select</option><option>Owner</option><option>Employee</option><option>Outside bookkeeper</option><option>CPA firm</option><option>No one consistently</option><option>Other</option></select></div>
+                <div class="tad-field"><label>How current are the books?</label><select data-field="booksCurrent"><option value="">Select</option><option>Current through this month</option><option>1–2 months behind</option><option>3–6 months behind</option><option>More than 6 months behind</option><option>Unknown</option><option>No formal books</option></select></div>
+                <div class="tad-field"><label>Bank reconciliations completed?</label><select data-field="reconciliations"><option value="">Select</option><option>Monthly and current</option><option>Sometimes</option><option>Not current</option><option>Not performed</option><option>Unknown</option></select></div>
+                <div class="tad-field"><label>Financial statements currently received?</label><select data-field="statementsReceived"><option value="">Select</option><option>Monthly</option><option>Quarterly</option><option>Only at tax time</option><option>Rarely / Never</option><option>Unknown</option></select></div>
+                <div class="tad-field"><label>Existing CPA or tax professional?</label><select data-field="hasCPA"><option value="">Select</option><option>Yes</option><option>No</option><option>Searching</option></select></div>
+                <div class="tad-field full"><label>What is working well with the current process?</label><textarea data-field="currentStrengths"></textarea></div>
+                <div class="tad-field full"><label>What is not working?</label><textarea data-field="currentProblems"></textarea></div>
+              </div>
+              <div class="tad-wizard-actions"><button type="button" class="tad-btn" data-prev>← Previous</button><button type="button" class="tad-btn tad-btn-primary" data-next>Next →</button></div>
+            </div>
+
+            <div class="tad-card tad-wizard-panel" data-panel="3">
+              <h3>Goals and Pain Points</h3>
+              <div class="tad-form-grid">
+                <div class="tad-field full"><label>What prompted the inquiry now?</label><textarea data-field="inquiryTrigger"></textarea></div>
+                <div class="tad-field full"><label>What would a successful bookkeeping relationship look like?</label><textarea data-field="successDefinition"></textarea></div>
+                <div class="tad-field full"><label>Main concerns or pain points</label><textarea data-field="painPoints"></textarea></div>
+              </div>
+              <h3 style="margin-top:18px !important;">Common Concerns</h3>
+              <div class="tad-inline-checks">
+                <label class="tad-choice"><input type="checkbox" data-concern="lateBooks" /> Books are behind</label>
+                <label class="tad-choice"><input type="checkbox" data-concern="unclearReports" /> Reports are unclear or unavailable</label>
+                <label class="tad-choice"><input type="checkbox" data-concern="taxReadiness" /> Tax-time readiness</label>
+                <label class="tad-choice"><input type="checkbox" data-concern="cashFlow" /> Cash-flow uncertainty</label>
+                <label class="tad-choice"><input type="checkbox" data-concern="errors" /> Errors or unreconciled accounts</label>
+                <label class="tad-choice"><input type="checkbox" data-concern="time" /> Owner lacks time</label>
+                <label class="tad-choice"><input type="checkbox" data-concern="growth" /> Business growth has outpaced systems</label>
+                <label class="tad-choice"><input type="checkbox" data-concern="cleanup" /> Cleanup or catch-up likely needed</label>
+              </div>
+              <div class="tad-wizard-actions"><button type="button" class="tad-btn" data-prev>← Previous</button><button type="button" class="tad-btn tad-btn-primary" data-next>Next →</button></div>
+            </div>
+
+            <div class="tad-card tad-wizard-panel" data-panel="4">
+              <h3>Activity, Accounts, and Reporting</h3>
+              <div class="tad-form-grid">
+                <div class="tad-field"><label>Approximate Monthly Transactions</label><input type="number" min="0" data-field="monthlyTransactions" /></div>
+                <div class="tad-field"><label>Bank Accounts</label><input type="number" min="0" data-field="bankAccounts" /></div>
+                <div class="tad-field"><label>Credit Card Accounts</label><input type="number" min="0" data-field="creditCardAccounts" /></div>
+                <div class="tad-field"><label>Other Balance-Sheet Accounts</label><input type="number" min="0" data-field="otherAccounts" /></div>
+                <div class="tad-field"><label>Reporting Frequency Desired</label><select data-field="reportingFrequency"><option value="">Select</option><option>Monthly</option><option>Quarterly</option><option>Unsure</option></select></div>
+                <div class="tad-field"><label>Accounting Basis</label><select data-field="accountingBasis"><option value="">Select</option><option>Cash</option><option>Accrual</option><option>Modified cash</option><option>Unknown</option></select></div>
+                <div class="tad-field full"><label>Reports or information the owner needs most</label><textarea data-field="reportingNeeds"></textarea></div>
+              </div>
+              <div class="tad-wizard-actions"><button type="button" class="tad-btn" data-prev>← Previous</button><button type="button" class="tad-btn tad-btn-primary" data-next>Next →</button></div>
+            </div>
+
+            <div class="tad-card tad-wizard-panel" data-panel="5">
+              <h3>Special Complexity</h3>
+              <p class="tad-muted">Select every item that applies. Additional questions appear automatically.</p>
+              <div class="tad-choice-grid">
+                <label class="tad-choice"><input type="checkbox" data-feature="inventory" /> Inventory or product sales</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="merchant" /> Merchant processors</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="payroll" /> Payroll activity</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="loans" /> Loans or financing</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="salesTax" /> Sales tax filings</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="ecommerce" /> E-commerce platforms</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="accountsReceivable" /> Customer invoicing / A/R</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="accountsPayable" /> Vendor bills / A/P</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="multiEntity" /> Multiple entities</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="multiLocation" /> Multiple locations</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="fundAccounting" /> Funds, grants, or restrictions</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="jobCosting" /> Jobs, projects, or classes</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="contractors1099" /> 1099 contractors</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="foreignCurrency" /> Foreign currency</label>
+                <label class="tad-choice"><input type="checkbox" data-feature="cleanup" /> Cleanup / catch-up work</label>
+              </div>
+              <div class="tad-conditional" data-conditional="inventory"><strong>Inventory and Product Sales</strong><div class="tad-form-grid"><div class="tad-field"><label>Products sold and sales channels</label><input data-field="inventoryProducts" /></div><div class="tad-field"><label>Inventory tracking method</label><input data-field="inventoryMethod" /></div><div class="tad-field"><label>Approximate inventory purchases</label><input data-field="inventoryPurchases" /></div><div class="tad-field"><label>Physical counts performed?</label><select data-field="physicalCounts"><option value="">Select</option><option>Yes</option><option>No</option><option>Sometimes</option><option>Unknown</option></select></div></div></div>
+              <div class="tad-conditional" data-conditional="merchant"><strong>Merchant Processing</strong><div class="tad-form-grid"><div class="tad-field"><label>Processors used</label><input data-field="merchantProcessors" /></div><div class="tad-field"><label>Deposits reconciled to gross sales and fees?</label><select data-field="merchantReconciliation"><option value="">Select</option><option>Yes</option><option>No</option><option>Sometimes</option><option>Unknown</option></select></div></div></div>
+              <div class="tad-conditional" data-conditional="payroll"><strong>Payroll</strong><div class="tad-form-grid"><div class="tad-field"><label>Payroll provider</label><input data-field="payrollProvider" /></div><div class="tad-field"><label>Pay frequency</label><input data-field="payrollFrequency" /></div></div></div>
+              <div class="tad-conditional" data-conditional="loans"><strong>Loans and Financing</strong><div class="tad-form-grid"><div class="tad-field"><label>Number of loans</label><input type="number" min="0" data-field="loanCount" /></div><div class="tad-field"><label>Types of debt or financing</label><input data-field="loanDetails" /></div></div></div>
+              <div class="tad-conditional" data-conditional="salesTax"><strong>Sales Tax</strong><div class="tad-form-grid"><div class="tad-field"><label>States / jurisdictions</label><input data-field="salesTaxStates" /></div><div class="tad-field"><label>Filing frequency and current status</label><input data-field="salesTaxDetails" /></div></div></div>
+              <div class="tad-conditional" data-conditional="ecommerce"><strong>E-commerce</strong><div class="tad-field"><label>Platforms and integrations</label><input data-field="ecommerceDetails" /></div></div>
+              <div class="tad-wizard-actions"><button type="button" class="tad-btn" data-prev>← Previous</button><button type="button" class="tad-btn tad-btn-primary" data-next>Next →</button></div>
+            </div>
+
+            <div class="tad-card tad-wizard-panel" data-panel="6">
+              <h3>Timeline, Decision, and Fit</h3>
+              <div class="tad-form-grid">
+                <div class="tad-field"><label>Desired Start Date</label><input type="date" data-field="desiredStartDate" /></div>
+                <div class="tad-field"><label>Decision Timeline</label><select data-field="decisionTimeline"><option value="">Select</option><option>Immediately</option><option>Within 30 days</option><option>Within 60–90 days</option><option>Exploring options</option></select></div>
+                <div class="tad-field"><label>Who makes the final decision?</label><input data-field="decisionMaker" /></div>
+                <div class="tad-field"><label>Open to Xero?</label><select data-field="xeroOpenness"><option value="">Select</option><option>Already uses Xero</option><option>Yes</option><option>Possibly, needs explanation</option><option>No</option></select></div>
+                <div class="tad-field"><label>Comfortable with fully remote service?</label><select data-field="remoteFit"><option value="">Select</option><option>Yes</option><option>Possibly</option><option>No</option></select></div>
+                <div class="tad-field"><label>Next Follow-up Date</label><input type="date" data-field="followUpDate" /></div>
+                <div class="tad-field full"><label>Important expectations, concerns, or boundaries</label><textarea data-field="fitNotes"></textarea></div>
+                <div class="tad-field full"><label>Discovery Call Notes</label><textarea data-field="discoveryNotes"></textarea></div>
+              </div>
+              <div class="tad-wizard-actions"><button type="button" class="tad-btn" data-prev>← Previous</button><button type="button" class="tad-btn tad-btn-primary" data-next>Review Summary →</button></div>
+            </div>
+
+            <div class="tad-card tad-wizard-panel" data-panel="7">
+              <h3>Discovery Summary and Preliminary Analysis</h3>
+              <div class="tad-analysis-grid">
+                <div class="tad-analysis-box"><span class="tad-muted">Complexity score</span><strong id="analysisScore">0</strong><span id="analysisLevel">Preliminary</span></div>
+                <div class="tad-analysis-box"><span class="tad-muted">Suggested service path</span><strong id="analysisTier">Core Bookkeeping</strong><span id="analysisCadence">Monthly review recommended</span></div>
+                <div class="tad-analysis-box"><span class="tad-muted">Next step</span><strong id="analysisNext">Complete discovery</strong><span>Recommendation only; pricing is finalized later.</span></div>
+              </div>
+              <div class="tad-grid" style="margin-top:14px;">
+                <div class="tad-card tad-card-6"><h3>Business Snapshot</h3><div id="summarySnapshot" class="tad-muted">No information entered.</div></div>
+                <div class="tad-card tad-card-6"><h3>Complexity Features</h3><div id="summaryFeatures" class="tad-chip-row"><span class="tad-muted">None selected.</span></div></div>
+                <div class="tad-card tad-card-6"><h3>Preliminary Recommendations</h3><ul id="recommendationList" class="tad-recommendation-list"><li>Complete the Discovery Wizard.</li></ul></div>
+                <div class="tad-card tad-card-6"><h3>Information Still Needed</h3><ul id="missingList" class="tad-recommendation-list"><li>Business name</li></ul></div>
+              </div>
+              <div class="tad-notice" style="margin-top:14px;">This is a preliminary discovery analysis. The Financial Health Check and Investment Builder will validate scope, cleanup needs, and final pricing.</div>
+              <div class="tad-wizard-actions"><button type="button" class="tad-btn" data-prev>← Previous</button><button type="button" class="tad-btn tad-btn-gold" id="completeDiscoveryBtn">Mark Discovery Complete</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tad-screen" id="screen-documents"><div class="tad-screen-head"><div><h2>Document &amp; Access Center</h2><p>This module will generate a tailored checklist from Discovery selections.</p></div></div><div class="tad-card"><div class="tad-notice">Foundation placeholder: the complete dynamic document checklist will be built after the shared shell is verified in Blogger and on Apple devices.</div></div></section>
+      <section class="tad-screen" id="screen-healthcheck"><div class="tad-screen-head"><div><h2>Financial Health Check</h2><p>The full detailed questionnaire and findings engine will live here.</p></div></div><div class="tad-card"><div class="tad-notice">Foundation placeholder: this will contain the complete Financial Health Check, findings, risk indicators, and recommendations.</div></div></section>
+      <section class="tad-screen" id="screen-pricing"><div class="tad-screen-head"><div><h2>Investment Builder</h2><p>Pricing will draw from transaction volume, accounts, inventory, merchant activity, payroll, loans, and other complexity factors.</p></div></div><div class="tad-card"><div class="tad-notice">Foundation placeholder: the current pricing estimator will be integrated here rather than rebuilt from memory.</div></div></section>
+      <section class="tad-screen" id="screen-proposal"><div class="tad-screen-head"><div><h2>Proposal Builder</h2><p>Generate scope, exclusions, investment, recommendations, and next steps.</p></div></div><div class="tad-card"><div class="tad-notice">Foundation placeholder: Word-compatible and PDF proposal generation will be connected to the completed client record.</div></div></section>
+      <section class="tad-screen" id="screen-onboarding"><div class="tad-screen-head"><div><h2>Client Onboarding</h2><p>The same record continues from prospect through active client.</p></div></div><div class="tad-card"><div class="tad-notice">Foundation placeholder: onboarding tasks, access, opening balances, inventory considerations, merchant activity, and Xero setup will be added here.</div></div></section>
+    </main>
+  </div>
+  <footer class="tad-footer">TheAccountingDr Practice Suite — local browser workspace with transferable client files</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const APP_KEY='tadPracticeSuiteActiveRecordV1';
+  const suite=document.getElementById('tad-practice-suite');
+  document.body.classList.add('tad-app-active');
+
+  function applyEnvironmentClasses(){
+    const physicalWidth=Math.min(
+      Number(window.screen?.width)||9999,
+      Number(window.screen?.availWidth)||9999,
+      Number(window.visualViewport?.width)||9999,
+      Number(window.innerWidth)||9999
+    );
+    const phone=physicalWidth<=700;
+    const parent=suite.parentElement;
+    const parentWidth=parent ? parent.getBoundingClientRect().width : physicalWidth;
+    const viewportWidth=Number(window.visualViewport?.width)||Number(window.innerWidth)||physicalWidth;
+    const embedded=parentWidth < viewportWidth*0.9;
+    document.documentElement.classList.toggle('tad-phone-mode',phone);
+    document.documentElement.classList.toggle('tad-embedded',embedded);
+    return phone;
+  }
+  applyEnvironmentClasses();
+
+  // Center the app against the browser viewport rather than Blogger's shifting content column.
+  // The app stays hidden until the first positioning pass to prevent the initial right-skew flash.
+  function recenterSuite(){
+    const viewportWidth=Math.round(window.visualViewport?.width || document.documentElement.clientWidth || window.innerWidth);
+    const isPhone=applyEnvironmentClasses();
+
+    suite.style.setProperty('display','block','important');
+    suite.style.setProperty('min-width','0','important');
+
+    if(isPhone){
+      // CSS owns the mobile full-bleed layout. Never apply desktop translation on iPhone.
+      suite.style.removeProperty('width');
+      suite.style.removeProperty('max-width');
+      suite.style.removeProperty('margin-left');
+      suite.style.removeProperty('margin-right');
+      suite.style.removeProperty('position');
+      suite.style.removeProperty('left');
+      suite.style.removeProperty('right');
+      suite.style.removeProperty('transform');
+      suite.style.setProperty('visibility','visible','important');
+      return;
+    }
+
+    const target=Math.min(1480, Math.max(320, viewportWidth-48));
+    suite.style.setProperty('position','relative','important');
+    suite.style.setProperty('width',target+'px','important');
+    suite.style.setProperty('max-width','none','important');
+    suite.style.setProperty('margin-left','0','important');
+    suite.style.setProperty('margin-right','0','important');
+    suite.style.setProperty('left','0','important');
+    suite.style.setProperty('transform','none','important');
+
+    const rect=suite.getBoundingClientRect();
+    const desiredLeft=Math.round((viewportWidth-target)/2);
+    const shift=Math.round(desiredLeft-rect.left);
+    suite.style.setProperty('transform','translate3d('+shift+'px,0,0)','important');
+    suite.style.setProperty('visibility','visible','important');
+  }
+
+  // Blogger may reflow several times after initial rendering.
+  recenterSuite();
+  requestAnimationFrame(()=>requestAnimationFrame(recenterSuite));
+  [60,150,300,600,1000,1600].forEach(ms=>setTimeout(recenterSuite,ms));
+  window.addEventListener('load',recenterSuite,{once:true});
+  window.addEventListener('resize',recenterSuite);
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize',recenterSuite); window.visualViewport.addEventListener('scroll',recenterSuite); }
+  window.addEventListener('orientationchange',()=>setTimeout(recenterSuite,100));
+  if('ResizeObserver' in window){
+    const observerTarget=suite.parentElement || document.body;
+    new ResizeObserver(()=>requestAnimationFrame(recenterSuite)).observe(observerTarget);
+  }
+
+
+  let record=blankRecord();
+  let dirty=false;
+
+  function blankRecord(){
+    return { version:'0.4.3', id:'tad-'+Date.now(), createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), fields:{recordStatus:'New Lead', discoveryComplete:'No'}, features:{}, concerns:{}, crmActivities:[] };
+  }
+  const $=(s,r=document)=>r.querySelector(s);
+  const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+
+  function setDirty(value=true){ dirty=value; $('#saveState').textContent=value?'Unsaved changes':'Saved on this device'; }
+  function safeName(){ return (record.fields.businessName||record.fields.contactName||'New_Record').replace(/[^a-z0-9-_]+/gi,'_').replace(/^_+|_+$/g,''); }
+
+  function collect(){
+    $$('[data-field]').forEach(el=>{ record.fields[el.dataset.field]=el.value; });
+    $$('[data-feature]').forEach(el=>{ record.features[el.dataset.feature]=el.checked; });
+    record.concerns=record.concerns||{};
+    $$('[data-concern]').forEach(el=>{ record.concerns[el.dataset.concern]=el.checked; });
+    record.crmActivities=Array.isArray(record.crmActivities)?record.crmActivities:[];
+    record.updatedAt=new Date().toISOString();
+  }
+  function populate(){
+    $$('[data-field]').forEach(el=>{ el.value=record.fields[el.dataset.field] ?? ''; });
+    $$('[data-feature]').forEach(el=>{ el.checked=!!record.features[el.dataset.feature]; });
+    record.concerns=record.concerns||{};
+    record.crmActivities=Array.isArray(record.crmActivities)?record.crmActivities:[];
+    $$('[data-concern]').forEach(el=>{ el.checked=!!record.concerns[el.dataset.concern]; });
+    refreshConditional(); refreshSummary(); refreshCRM(); setDirty(false);
+  }
+  function refreshConditional(){
+    $$('[data-conditional]').forEach(box=>box.classList.toggle('show',!!record.features[box.dataset.conditional]));
+  }
+  function numberValue(key){ return Math.max(0, Number(record.fields[key]||0)); }
+  function discoveryAnalysis(){
+    const f=record.fields, ft=record.features||{}, c=record.concerns||{};
+    let score=0;
+    const tx=numberValue('monthlyTransactions');
+    if(tx>100) score+=2; if(tx>300) score+=2; if(tx>750) score+=3;
+    const accounts=numberValue('bankAccounts')+numberValue('creditCardAccounts')+numberValue('otherAccounts');
+    if(accounts>4) score+=2; if(accounts>8) score+=2;
+    const weights={inventory:4,merchant:2,payroll:3,loans:2,salesTax:3,ecommerce:3,accountsReceivable:2,accountsPayable:2,multiEntity:4,multiLocation:2,fundAccounting:4,jobCosting:3,contractors1099:2,foreignCurrency:3,cleanup:5};
+    Object.entries(weights).forEach(([k,w])=>{ if(ft[k]) score+=w; });
+    if(['3–6 months behind','More than 6 months behind','No formal books'].includes(f.booksCurrent)) score+=4;
+    if(['Not current','Not performed'].includes(f.reconciliations)) score+=3;
+    if(Object.values(c).filter(Boolean).length>=4) score+=2;
+    let level=score<=7?'Low':score<=16?'Moderate':score<=27?'High':'Advanced';
+    let tier=score<=7?'Core Bookkeeping':score<=16?'Core Plus':score<=27?'Complex Bookkeeping':'Customized Engagement';
+    let next='Financial Health Check';
+    if(ft.cleanup || ['3–6 months behind','More than 6 months behind','No formal books'].includes(f.booksCurrent)) next='Financial Health Check + Cleanup Review';
+    const rec=['Monthly transaction review and categorization','Bank and credit-card reconciliations','Monthly financial statements'];
+    if(ft.inventory) rec.push('Inventory and product-sales bookkeeping assessment');
+    if(ft.merchant) rec.push('Merchant deposit, fee, and gross-sales reconciliation');
+    if(ft.payroll) rec.push('Payroll journal-entry and liability reconciliation');
+    if(ft.salesTax) rec.push('Sales-tax tracking and filing-readiness review');
+    if(ft.ecommerce) rec.push('E-commerce platform and settlement reconciliation');
+    if(ft.fundAccounting) rec.push('Fund or restriction-based reporting');
+    if(ft.cleanup) rec.push('Separate cleanup or catch-up engagement');
+    if(f.software && f.software!=='Xero') rec.push('Xero conversion or migration assessment');
+    const required=[['businessName','Business name'],['contactName','Primary contact'],['businessType','Business type'],['software','Current software'],['monthlyTransactions','Monthly transaction estimate'],['painPoints','Primary pain points'],['decisionTimeline','Decision timeline']];
+    const missing=required.filter(([k])=>!String(f[k]??'').trim()).map(([,label])=>label);
+    return {score,level,tier,next,rec:[...new Set(rec)],missing};
+  }
+  function refreshDiscoveryAnalysis(){
+    const a=discoveryAnalysis(), f=record.fields;
+    const scoreEl=$('#analysisScore'); if(!scoreEl) return;
+    scoreEl.textContent=a.score; $('#analysisLevel').textContent=a.level+' complexity'; $('#analysisTier').textContent=a.tier; $('#analysisNext').textContent=a.next;
+    $('#analysisCadence').textContent=(f.reportingFrequency||'Monthly')+' reporting path';
+    const snapshot=[];
+    if(f.businessName) snapshot.push('<strong>'+escapeHtml(f.businessName)+'</strong>');
+    if(f.businessType) snapshot.push(escapeHtml(f.businessType)); if(f.industry) snapshot.push(escapeHtml(f.industry));
+    if(f.monthlyTransactions) snapshot.push(escapeHtml(f.monthlyTransactions)+' monthly transactions');
+    if(f.software) snapshot.push('Current system: '+escapeHtml(f.software));
+    $('#summarySnapshot').innerHTML=snapshot.length?snapshot.join('<br>'):'No information entered.';
+    const labels={inventory:'Inventory',merchant:'Merchant processing',payroll:'Payroll',loans:'Loans',salesTax:'Sales tax',ecommerce:'E-commerce',accountsReceivable:'A/R',accountsPayable:'A/P',multiEntity:'Multiple entities',multiLocation:'Multiple locations',fundAccounting:'Funds / grants',jobCosting:'Job costing',contractors1099:'1099 contractors',foreignCurrency:'Foreign currency',cleanup:'Cleanup / catch-up'};
+    const selected=Object.entries(record.features||{}).filter(([,v])=>v).map(([k])=>'<span class="tad-chip">'+(labels[k]||k)+'</span>');
+    $('#summaryFeatures').innerHTML=selected.length?selected.join(''):'<span class="tad-muted">None selected.</span>';
+    $('#recommendationList').innerHTML=a.rec.map(x=>'<li>'+escapeHtml(x)+'</li>').join('');
+    $('#missingList').innerHTML=a.missing.length?a.missing.map(x=>'<li>'+escapeHtml(x)+'</li>').join(''):'<li>No core discovery items are missing.</li>';
+  }
+  function escapeHtml(v){ return String(v??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+  const CRM_STAGES=['New Lead','Contacted','Health Check Scheduled','Health Check In Progress','Proposal Sent','Onboarding','Active Client','Inactive','Archived','Referral Source'];
+  function localDateValue(date=new Date()){ const d=new Date(date); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+  function parseLocalDate(value){ if(!value) return null; const [y,m,d]=value.split('-').map(Number); return new Date(y,m-1,d); }
+  function dateLabel(value){ const d=parseLocalDate(value); return d?d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'—'; }
+  function dayDifference(value){ const target=parseLocalDate(value); if(!target) return null; const today=parseLocalDate(localDateValue()); return Math.round((target-today)/86400000); }
+  function followUpState(){
+    const value=record.fields.followUpDate, diff=dayDifference(value);
+    if(diff===null) return {kind:'none',label:'Not scheduled',detail:'Add a next follow-up date.',pct:0};
+    if(diff<0) return {kind:'overdue',label:Math.abs(diff)+' day'+(Math.abs(diff)===1?'':'s')+' overdue',detail:'Follow-up was due '+dateLabel(value)+'.',pct:100};
+    if(diff===0) return {kind:'today',label:'Due today',detail:'Follow up today: '+dateLabel(value)+'.',pct:90};
+    if(diff===1) return {kind:'future',label:'Due tomorrow',detail:'Next follow-up is '+dateLabel(value)+'.',pct:75};
+    return {kind:'future',label:'Due in '+diff+' days',detail:'Next follow-up is '+dateLabel(value)+'.',pct:Math.max(15,70-diff*3)};
+  }
+  function crmRecommendedAction(){
+    const f=record.fields, state=followUpState();
+    if(state.kind==='overdue') return 'Complete the overdue follow-up now and document the outcome.';
+    if(state.kind==='today') return f.nextAction||'Contact the prospect today and record the result.';
+    if(!f.followUpDate) return 'Schedule the next follow-up before leaving this record.';
+    const byStatus={
+      'New Lead':'Make the first personal contact and invite the prospect to a Financial Health Check.',
+      'Contacted':'Confirm interest and schedule the Financial Health Check.',
+      'Health Check Scheduled':'Confirm the meeting and request the information needed for review.',
+      'Health Check In Progress':'Complete findings and identify the recommended service path.',
+      'Proposal Sent':'Follow up on the proposal and answer scope or investment questions.',
+      'Onboarding':'Complete access, records, engagement, and Xero setup tasks.',
+      'Active Client':'Maintain the agreed client communication cadence.',
+      'Inactive':'Decide whether to reactivate, nurture, or archive the relationship.',
+      'Archived':'No active follow-up is required unless intentionally reopened.',
+      'Referral Source':'Maintain the professional referral relationship and record meaningful contacts.'
+    };
+    return f.nextAction||byStatus[f.recordStatus]||'Review this relationship and define the next action.';
+  }
+  function refreshCRM(){
+    record.crmActivities=Array.isArray(record.crmActivities)?record.crmActivities:[];
+    const pipeline=$('#crmPipeline');
+    if(pipeline){
+      pipeline.innerHTML=CRM_STAGES.map(stage=>'<button type="button" class="tad-stage '+(record.fields.recordStatus===stage?'active':'')+'" data-pipeline-stage="'+escapeHtml(stage)+'" aria-pressed="'+(record.fields.recordStatus===stage?'true':'false')+'"><strong>'+escapeHtml(stage)+'</strong><span class="tad-muted">'+(record.fields.recordStatus===stage?'Current stage':'Click to select')+'</span></button>').join('');
+      $$('[data-pipeline-stage]').forEach(btn=>btn.onclick=(event)=>{
+        event.preventDefault();
+        event.stopPropagation();
+        if(event.stopImmediatePropagation) event.stopImmediatePropagation();
+        const stage=btn.dataset.pipelineStage;
+        record.fields.recordStatus=stage;
+        const primaryStatus=$('#recordStatus');
+        const crmStatus=$('#crmStatusSelect');
+        if(primaryStatus) primaryStatus.value=stage;
+        if(crmStatus) crmStatus.value=stage;
+        $$('[data-pipeline-stage]').forEach(stageBtn=>{
+          const active=stageBtn.dataset.pipelineStage===stage;
+          stageBtn.classList.toggle('active',active);
+          stageBtn.setAttribute('aria-pressed',active?'true':'false');
+          const note=stageBtn.querySelector('.tad-muted');
+          if(note) note.textContent=active?'Current stage':'Click to select';
+        });
+        setDirty(true);
+        refreshSummary();
+        return false;
+      });
+    }
+    const state=followUpState();
+    const alertBox=$('#crmAlertBox'); if(alertBox){ alertBox.className='tad-card tad-card-6 tad-alert '+(state.kind==='overdue'?'overdue':state.kind==='today'?'due':state.kind==='future'?'good':''); }
+    const guidance=$('#crmGuidance'); if(guidance) guidance.textContent=crmRecommendedAction();
+    const fill=$('#crmFollowUpFill'); if(fill) fill.style.width=state.pct+'%';
+    const txt=$('#crmFollowUpText'); if(txt) txt.textContent=state.label;
+    const timeline=$('#activityTimeline');
+    const items=[...record.crmActivities].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.createdAt||'').localeCompare(a.createdAt||''));
+    if(timeline) timeline.innerHTML=items.length?items.map(item=>'<div class="tad-timeline-item"><div class="tad-timeline-meta"><strong>'+escapeHtml(dateLabel(item.date))+'</strong><span class="tad-badge">'+escapeHtml(item.type||'Activity')+'</span>'+(item.outcome?'<span>'+escapeHtml(item.outcome)+'</span>':'')+'</div>'+(item.notes?'<p>'+escapeHtml(item.notes).replace(/\n/g,'<br>')+'</p>':'')+(item.nextAction?'<p><strong>Next action:</strong> '+escapeHtml(item.nextAction)+'</p>':'')+(item.nextDate?'<p class="tad-muted">Next follow-up: '+escapeHtml(dateLabel(item.nextDate))+'</p>':'')+'<div class="tad-actions"><button class="tad-btn" type="button" data-delete-activity="'+escapeHtml(item.id)+'">Delete</button></div></div>').join(''):'<div class="tad-notice">No CRM activities have been recorded yet.</div>';
+    const badge=$('#activityCountBadge'); if(badge) badge.textContent=items.length+' activit'+(items.length===1?'y':'ies');
+    $$('[data-delete-activity]').forEach(btn=>btn.onclick=()=>{ if(!confirm('Delete this CRM activity?')) return; record.crmActivities=record.crmActivities.filter(x=>x.id!==btn.dataset.deleteActivity); setDirty(true); refreshCRM(); refreshSummary(); });
+  }
+  function addCRMActivity(){
+    collect();
+    const date=$('#activityDate').value||localDateValue();
+    const type=$('#activityType').value;
+    const outcome=$('#activityOutcome').value;
+    const notes=$('#activityNotes').value.trim();
+    const nextDate=$('#activityNextDate').value;
+    const nextAction=$('#activityNextAction').value.trim();
+    if(!notes && !outcome && !nextAction){ alert('Enter an outcome, activity note, or next action before adding the activity.'); return; }
+    record.crmActivities=Array.isArray(record.crmActivities)?record.crmActivities:[];
+    record.crmActivities.push({id:'crm-'+Date.now(),date,type,outcome,notes,nextDate,nextAction,createdAt:new Date().toISOString()});
+    if(nextDate) record.fields.followUpDate=nextDate;
+    if(nextAction) record.fields.nextAction=nextAction;
+    ['activityOutcome','activityNotes','activityNextDate','activityNextAction'].forEach(id=>$('#'+id).value='');
+    $('#activityDate').value=localDateValue();
+    populate(); setDirty(true); $('#saveState').textContent='CRM activity added — save this record'; activateScreen('crm');
+  }
+  function updateFollowUpDateInPlace(value){
+    record.fields.followUpDate=value;
+    const crmDate=document.querySelector('[data-field="followUpDate"]');
+    if(crmDate) crmDate.value=value;
+    const activityNextDate=$('#activityNextDate');
+    if(activityNextDate && !activityNextDate.value) activityNextDate.value=value;
+    setDirty(true);
+    refreshCRM();
+    refreshSummary();
+  }
+  function setFollowUpOffset(days){
+    const scrollX=window.scrollX, scrollY=window.scrollY;
+    const d=new Date(); d.setDate(d.getDate()+days);
+    updateFollowUpDateInPlace(localDateValue(d));
+    requestAnimationFrame(()=>window.scrollTo(scrollX,scrollY));
+  }
+  function exportFollowUpSummary(){
+    collect(); const f=record.fields, state=followUpState();
+    const lines=['THEACCOUNTINGDR CRM FOLLOW-UP SUMMARY','', 'Business: '+(f.businessName||'Untitled record'),'Primary Contact: '+(f.contactName||'—'),'Status: '+(f.recordStatus||'—'),'Lead Source: '+(f.leadSource||'—'),'Priority: '+(f.leadPriority||'—'),'Next Follow-up: '+(f.followUpDate?dateLabel(f.followUpDate):'Not scheduled'),'Follow-up Status: '+state.label,'Next Action: '+crmRecommendedAction(),'','ACTIVITY HISTORY'];
+    [...record.crmActivities].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach((x,i)=>{ lines.push('',(i+1)+'. '+dateLabel(x.date)+' — '+(x.type||'Activity'), 'Outcome: '+(x.outcome||'—'),'Notes: '+(x.notes||'—'),'Next Action: '+(x.nextAction||'—'),'Next Follow-up: '+(x.nextDate?dateLabel(x.nextDate):'—')); });
+    download(safeName()+'_Follow_Up_Summary.txt',lines.join('\n'),'text/plain;charset=utf-8');
+  }
+
+  function refreshSummary(){
+    const f=record.fields, name=f.businessName||f.contactName||'Untitled record';
+    $('#activeRecordName').textContent=name;
+    $('#activeRecordStatus').textContent=f.recordStatus||'New Lead';
+    $('#dashStatus').textContent=f.recordStatus||'—';
+    $('#dashType').textContent=f.businessType||'—';
+    const complexity=Object.values(record.features||{}).filter(Boolean).length;
+    $('#dashComplexity').textContent=complexity;
+    const a=discoveryAnalysis();
+    const required=['businessName','contactName','email','businessType','software','painPoints','monthlyTransactions','decisionTimeline'];
+    const completed=required.filter(k=>String(f[k]??'').trim()).length;
+    const pct=Math.round(completed/required.length*100);
+    $('#progressFill').style.width=pct+'%'; $('#progressText').textContent=pct+'% complete';
+    const crmAction=crmRecommendedAction();
+    $('#nextStep').textContent=(followUpState().kind==='overdue'||followUpState().kind==='today')?crmAction:(f.discoveryComplete==='Yes'?a.next:(!f.businessName?'Enter the business or organization name.':!f.contactName?'Add the primary contact.':!f.software?'Continue the Discovery Wizard.':'Complete and review the Discovery Summary.'));
+    const state=followUpState();
+    $('#dashFollowUp').textContent=state.label; $('#dashFollowUpDetail').textContent=state.detail;
+    const followCard=$('#followUpAlertCard'); followCard.className='tad-card tad-card-4 tad-alert '+(state.kind==='overdue'?'overdue':state.kind==='today'?'due':state.kind==='future'?'good':'');
+    const acts=Array.isArray(record.crmActivities)?record.crmActivities:[]; $('#dashActivityCount').textContent=acts.length;
+    const latest=[...acts].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]; $('#dashLastContact').textContent=latest?dateLabel(latest.date):'—'; $('#dashLastContactDetail').textContent=latest?((latest.type||'Activity')+(latest.outcome?' — '+latest.outcome:'')):'No activity recorded.';
+    refreshDiscoveryAnalysis(); refreshCRM(); updateWizardCompletion();
+  }
+  let wizardStep=0;
+  function showWizardStep(index){
+    wizardStep=Math.max(0,Math.min(7,Number(index)||0));
+    $$('.tad-wizard-panel').forEach(p=>p.classList.toggle('active',Number(p.dataset.panel)===wizardStep));
+    $$('.tad-step-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.step)===wizardStep));
+    const pct=Math.round((wizardStep+1)/8*100); const fill=$('#discoveryProgressFill'); if(fill) fill.style.width=pct+'%';
+    const text=$('#discoveryProgressText'); if(text) text.textContent='Step '+(wizardStep+1)+' of 8';
+    refreshDiscoveryAnalysis(); recenterSuite();
+  }
+  function updateWizardCompletion(){
+    const f=record.fields;
+    const groups=[['businessName','contactName'],['businessType','industry'],['software','booksCurrent'],['painPoints'],['monthlyTransactions'],[],['decisionTimeline'],[]];
+    groups.forEach((keys,i)=>{ const done=i===5?Object.values(record.features||{}).some(Boolean):i===7?f.discoveryComplete==='Yes':keys.every(k=>String(f[k]??'').trim()); const b=$('.tad-step-btn[data-step="'+i+'"]'); if(b) b.classList.toggle('done',done); });
+  }
+  function activateScreen(name){
+    recenterSuite();
+    $$('.tad-screen').forEach(s=>s.classList.remove('active'));
+    $$('.tad-nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));
+    $('#screen-'+name).classList.add('active');
+    suite.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function saveLocal(){ collect(); localStorage.setItem(APP_KEY,JSON.stringify(record)); setDirty(false); refreshSummary(); }
+  let exportInProgress=false;
+  const isStandaloneFile=location.protocol==='file:';
+  const isAppleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const isIPad=/iPad/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const isBlogger=!isStandaloneFile;
+
+  function directBrowserDownload(filename,text,type){
+    const blob=new Blob([text],{type:type||'application/octet-stream'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=filename;
+    a.rel='noopener';
+    a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); },5000);
+    return true;
+  }
+
+  function isolatedFileExport(filename,text,type){
+    const exportWindow=window.open('about:blank','_blank');
+    if(!exportWindow) return false;
+    const blob=new Blob([text],{type:type||'application/octet-stream'});
+    const url=URL.createObjectURL(blob);
+    const safeFile=String(filename).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch];});
+    exportWindow.document.open();
+    exportWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Save '+safeFile+'</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin:0;background:#f4f7fb;color:#182230}.wrap{max-width:620px;margin:40px auto;padding:24px}.card{background:#fff;border:1px solid #d7dee8;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(16,24,40,.08)}h1{font-size:24px;color:#0b2d5c;margin:0 0 12px}p{line-height:1.5}.btn{display:inline-block;background:#0b2d5c;color:#fff!important;text-decoration:none;padding:13px 18px;border-radius:10px;font-weight:700;margin-top:10px}.small{color:#667085;font-size:14px;margin-top:18px}</style></head><body><div class="wrap"><div class="card"><h1>Your export is ready</h1><p><strong>'+safeFile+'</strong></p><p>Tap the button below to save the actual file. Your Practice Suite remains open in the original tab.</p><a id="saveFile" class="btn" href="'+url+'" download="'+safeFile+'">Save File</a><p class="small">After saving, close this tab and return to the Practice Suite.</p></div></div><script>setTimeout(function(){var a=document.getElementById("saveFile");if(a){a.click();}},250);<\/script></body></html>');
+    exportWindow.document.close();
+    setTimeout(function(){ URL.revokeObjectURL(url); },60000);
+    return true;
+  }
+
+  async function nativeShareFile(filename,data,type){
+    try{
+      const file=new File([data],filename,{type:type||'application/octet-stream'});
+      if(!navigator.share) return false;
+      if(navigator.canShare && !navigator.canShare({files:[file]})) return false;
+      await navigator.share({files:[file],title:filename});
+      return true;
+    }catch(err){
+      if(err && err.name==='AbortError') return null;
+      console.error('Native file share failed',err);
+      return false;
+    }
+  }
+
+  async function download(filename,text,type){
+    exportInProgress=true;
+    try{
+      // Standalone iPad files run in Apple's file-preview viewer. Native sharing is
+      // the only reliable way for that viewer to create an actual user-accessible file.
+      if(isStandaloneFile && isIPad){
+        return await nativeShareFile(filename,text,type);
+      }
+      // Keep the already-working Blogger iPad method unchanged.
+      if(isIPad){
+        return isolatedFileExport(filename,text,type);
+      }
+      return directBrowserDownload(filename,text,type);
+    }catch(err){
+      console.error('Export failed',err);
+      return false;
+    }finally{
+      setTimeout(function(){ exportInProgress=false; },300);
+    }
+  }
+  async function exportRecord(){
+    collect();
+    const completed=await download(safeName()+'.tad',JSON.stringify(record,null,2),'application/json');
+    $('#saveState').textContent=completed===true?'Client record shared':completed===null?'Client record export canceled':'Client record export not created';
+  }
+  function csvEscape(v){ const s=String(v??''); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+  async function exportCsv(){
+    collect(); const rows=[['Section','Field','Value']];
+    Object.entries(record.fields).forEach(([k,v])=>rows.push(['Record',k,v]));
+    Object.entries(record.features||{}).forEach(([k,v])=>rows.push(['Feature',k,v?'Yes':'No']));
+    Object.entries(record.concerns||{}).forEach(([k,v])=>rows.push(['Concern',k,v?'Yes':'No']));
+    (record.crmActivities||[]).forEach((x,i)=>Object.entries(x).forEach(([k,v])=>rows.push(['CRM Activity '+(i+1),k,v])));
+    const completed=await download(safeName()+'.csv',rows.map(r=>r.map(csvEscape).join(',')).join('\n'),'text/csv;charset=utf-8');
+    $('#saveState').textContent=completed===true?'Spreadsheet shared':completed===null?'Spreadsheet export canceled':'Spreadsheet export not created';
+  }
+
+  $$('.tad-nav button').forEach(btn=>btn.addEventListener('click',()=>activateScreen(btn.dataset.screen)));
+  $$('[data-field]').forEach(el=>el.addEventListener('input',()=>{ collect(); refreshSummary(); setDirty(true); }));
+  $$('[data-feature]').forEach(el=>el.addEventListener('change',()=>{ collect(); refreshConditional(); refreshSummary(); setDirty(true); }));
+
+  $$('[data-concern]').forEach(el=>el.addEventListener('change',()=>{ collect(); refreshSummary(); setDirty(true); }));
+  $$('.tad-step-btn').forEach(btn=>btn.addEventListener('click',()=>showWizardStep(btn.dataset.step)));
+  $$('[data-next]').forEach(btn=>btn.addEventListener('click',()=>showWizardStep(wizardStep+1)));
+  $$('[data-prev]').forEach(btn=>btn.addEventListener('click',()=>showWizardStep(wizardStep-1)));
+  const activityDate=$('#activityDate'); if(activityDate) activityDate.value=localDateValue();
+  const addActivityBtn=$('#addActivityBtn'); if(addActivityBtn) addActivityBtn.addEventListener('click',addCRMActivity);
+  const exportFollowUpBtn=$('#exportFollowUpBtn'); if(exportFollowUpBtn) exportFollowUpBtn.addEventListener('click',exportFollowUpSummary);
+  const setTodayBtn=$('#setTodayBtn'); if(setTodayBtn) setTodayBtn.addEventListener('click',()=>setFollowUpOffset(0));
+  const set3DaysBtn=$('#set3DaysBtn'); if(set3DaysBtn) set3DaysBtn.addEventListener('click',()=>setFollowUpOffset(3));
+  const set7DaysBtn=$('#set7DaysBtn'); if(set7DaysBtn) set7DaysBtn.addEventListener('click',()=>setFollowUpOffset(7));
+  const clearFollowUpBtn=$('#clearFollowUpBtn'); if(clearFollowUpBtn) clearFollowUpBtn.addEventListener('click',(event)=>{
+    event.preventDefault(); event.stopPropagation();
+    const scrollX=window.scrollX, scrollY=window.scrollY;
+    updateFollowUpDateInPlace('');
+    requestAnimationFrame(()=>window.scrollTo(scrollX,scrollY));
+  });
+
+  function printableDocument(){
+    collect();
+    const active=$('.tad-screen.active');
+    const title=(record.fields.businessName||record.fields.contactName||'Client Record')+' — TheAccountingDr Practice Suite';
+    const cloned=active ? active.cloneNode(true) : suite.cloneNode(true);
+    cloned.querySelectorAll('button,.tad-wizard-actions,.tad-actions').forEach(el=>el.remove());
+    cloned.querySelectorAll('input,textarea,select').forEach(el=>{
+      const value=el.tagName==='SELECT' ? (el.options[el.selectedIndex]?.text||'') : (el.value||'');
+      const box=document.createElement('div');
+      box.className='print-value';
+      box.textContent=value||'—';
+      el.replaceWith(box);
+    });
+    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>
+      body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#182230;margin:28px;line-height:1.45}h1,h2,h3{color:#0b2d5c;text-align:left}p,li,div{text-align:left}.tad-grid,.tad-form-grid,.tad-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tad-card,.tad-field,.tad-summary-item{border:1px solid #d7dee8;border-radius:10px;padding:12px;margin-bottom:10px;break-inside:avoid}.print-value{border:1px solid #d7dee8;border-radius:7px;padding:8px;min-height:18px;background:#fff}.tad-muted,small{color:#667085}.tad-progress,.tad-step-list{display:none}@media(max-width:650px){.tad-grid,.tad-form-grid,.tad-summary-grid{grid-template-columns:1fr}}@media print{body{margin:.35in}}
+    </style></head><body><h1>${escapeHtml(title)}</h1>${cloned.outerHTML}</body></html>`;
+  }
+
+  function escapeHtml(value){
+    return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+  }
+
+  function pdfEscape(value){
+    return String(value??'').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)').replace(/[\r\n]+/g,' ');
+  }
+
+  function printableTextLines(){
+    collect();
+    const lines=[];
+    const title=(record.fields.businessName||record.fields.contactName||'Client Record')+' - TheAccountingDr Practice Suite';
+    lines.push(title,'');
+    Object.entries(record.fields||{}).forEach(([key,value])=>{
+      const text=String(value??'').trim();
+      if(text) lines.push(key.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase())+': '+text);
+    });
+    const selectedFeatures=Object.entries(record.features||{}).filter(([,v])=>v).map(([k])=>k.replace(/([A-Z])/g,' $1'));
+    if(selectedFeatures.length) lines.push('','Selected Complexity: '+selectedFeatures.join(', '));
+    const selectedConcerns=Object.entries(record.concerns||{}).filter(([,v])=>v).map(([k])=>k.replace(/([A-Z])/g,' $1'));
+    if(selectedConcerns.length) lines.push('','Concerns: '+selectedConcerns.join(', '));
+    (record.crmActivities||[]).forEach((x,i)=>{
+      lines.push('', 'CRM Activity '+(i+1)+': '+[x.date,x.type,x.outcome,x.notes].filter(Boolean).join(' - '));
+    });
+    return lines;
+  }
+
+  function wrapPdfLine(text,maxChars){
+    const words=String(text||'').split(/\s+/); const out=[]; let line='';
+    words.forEach(word=>{ const next=line?line+' '+word:word; if(next.length>maxChars && line){out.push(line); line=word;} else line=next; });
+    if(line||!out.length) out.push(line);
+    return out;
+  }
+
+  function buildSimplePdf(){
+    const raw=[]; printableTextLines().forEach(line=>raw.push(...wrapPdfLine(line,92)));
+    const pages=[]; for(let i=0;i<raw.length;i+=48) pages.push(raw.slice(i,i+48));
+    if(!pages.length) pages.push(['TheAccountingDr Practice Suite']);
+    const objects=[];
+    const add=obj=>{objects.push(obj); return objects.length;};
+    const catalog=add('');
+    const pagesObj=add('');
+    const fontObj=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+    const pageIds=[];
+    pages.forEach(lines=>{
+      let stream='BT\n/F1 10 Tf\n50 760 Td\n';
+      lines.forEach((line,idx)=>{ if(idx) stream+='0 -14 Td\n'; stream+='('+pdfEscape(line)+') Tj\n'; });
+      stream+='ET';
+      const contentId=add('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+      const pageId=add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 '+fontObj+' 0 R >> >> /Contents '+contentId+' 0 R >>');
+      pageIds.push(pageId);
+    });
+    objects[catalog-1]='<< /Type /Catalog /Pages '+pagesObj+' 0 R >>';
+    objects[pagesObj-1]='<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>';
+    let pdf='%PDF-1.4\n'; const offsets=[0];
+    objects.forEach((obj,i)=>{ offsets[i+1]=pdf.length; pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'; });
+    const xref=pdf.length;
+    pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+    for(let i=1;i<=objects.length;i++) pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+    pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalog+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+    return new Blob([pdf],{type:'application/pdf'});
+  }
+
+  async function printOrSavePdf(){
+    // In standalone iPad file preview, window.print() is silently ignored. Create
+    // a genuine PDF and hand it to iPadOS instead.
+    if(isStandaloneFile && isIPad){
+      const filename=safeName()+'.pdf';
+      const result=await nativeShareFile(filename,buildSimplePdf(),'application/pdf');
+      $('#saveState').textContent=result===true?'PDF shared':result===null?'PDF export canceled':'PDF could not be created';
+      return result===true;
+    }
+
+    const html=printableDocument();
+    const printWindow=window.open('about:blank','_blank');
+    if(!printWindow){
+      try{ window.print(); $('#saveState').textContent='Print dialog opened'; return true; }
+      catch(err){ console.error('Print failed',err); $('#saveState').textContent='Print could not be opened'; return false; }
+    }
+    printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
+    const launchPrint=function(){
+      try{ printWindow.focus(); printWindow.print(); $('#saveState').textContent='Print dialog opened'; }
+      catch(err){ console.error('Print failed',err); $('#saveState').textContent='Use Safari Share → Print in the print tab'; }
+    };
+    if(printWindow.document.readyState==='complete') setTimeout(launchPrint,350);
+    else { printWindow.addEventListener('load',function(){setTimeout(launchPrint,350);},{once:true}); setTimeout(launchPrint,1200); }
+    return true;
+  }
+
+  const completeBtn=$('#completeDiscoveryBtn');
+  if(completeBtn) completeBtn.addEventListener('click',()=>{ collect(); const a=discoveryAnalysis(); if(a.missing.length && !confirm('Some core discovery items are still missing. Mark Discovery complete anyway?')) return; record.fields.discoveryComplete='Yes'; if(record.fields.recordStatus==='New Lead') record.fields.recordStatus='Contacted'; saveLocal(); refreshSummary(); $('#saveState').textContent='Discovery marked complete'; });
+
+  $('#newRecordBtn').addEventListener('click',()=>{
+    if(dirty && !confirm('Start a new record and discard unsaved changes?')) return;
+    record=blankRecord(); populate(); activateScreen('profile');
+  });
+  $('#saveDraftBtn').addEventListener('click',e=>{ e.preventDefault(); saveLocal(); });
+  $('#exportRecordBtn').addEventListener('click',e=>{ e.preventDefault(); exportRecord(); });
+  $('#exportCsvBtn').addEventListener('click',e=>{ e.preventDefault(); exportCsv(); });
+  $('#printBtn').addEventListener('click',async e=>{ e.preventDefault(); await printOrSavePdf(); });
+  $('#openRecordBtn').addEventListener('click',e=>{ e.preventDefault(); $('#recordFileInput').click(); });
+  $('#recordFileInput').addEventListener('change',async e=>{
+    const file=e.target.files[0]; if(!file) return;
+    try { const parsed=JSON.parse(await file.text()); if(!parsed.fields||!parsed.features) throw new Error('Invalid record'); record=parsed; record.concerns=record.concerns||{}; record.crmActivities=Array.isArray(record.crmActivities)?record.crmActivities:[]; populate(); activateScreen('dashboard'); }
+    catch(err){ alert('That file is not a valid TheAccountingDr Practice Suite client record.'); }
+    e.target.value='';
+  });
+  window.addEventListener('beforeunload',e=>{ if(dirty && !exportInProgress && isStandaloneFile){ e.preventDefault(); e.returnValue=''; } });
+
+  // Prevent Blogger or an enclosing host page from treating application buttons as submit controls.
+  suite.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(button){
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  });
+
+  const saved=localStorage.getItem(APP_KEY);
+  if(saved){ try{ record=JSON.parse(saved); record.crmActivities=Array.isArray(record.crmActivities)?record.crmActivities:[]; record.version='0.4.9'; }catch(e){ record=blankRecord(); } }
+  populate();
+  showWizardStep(0);
+})();
+</script>
+</body>
+</html>
